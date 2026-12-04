@@ -1,0 +1,41 @@
+name: Daily official curriculum source check
+
+on:
+  schedule:
+    - cron: "15 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-curriculum-source-check
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check official Ministry sources
+        run: python scripts/check_official_sources.py
+
+      - name: Save monitoring report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source-monitor.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update daily official curriculum source monitor"
+            git push
+          else
+            echo "No monitoring report changes to save."
+          fi
