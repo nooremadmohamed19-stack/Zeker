@@ -31,10 +31,10 @@
 <button class="navbtn" data-page="helper" onclick="showPage('helper')">💡 مساعد ذكي</button>
 <button class="navbtn" data-page="account" onclick="showPage('account')">👤 الحساب والمزامنة</button>
 <button class="navbtn" data-page="settings" onclick="showPage('settings')">⚙️ الإعدادات</button>
-<button class='navbtn' data-page='ministry' onclick="showPage('ministry')">🏛️ كتب الوزارة الرسمية</button></nav>
+</nav>
 <main><section class="panel" id="content"></section></main>
 </div>
-<div class="mobile-nav"><button data-page="ministry" onclick="showPage('ministry')">🏛️<br>الوزارة</button>
+<div class="mobile-nav">
 <button data-page="home" class="active" onclick="showPage('home')">🏠<br>الرئيسية</button>
 <button data-page="subjects" onclick="showPage('subjects')">📖<br>المواد</button>
 <button data-page="quiz" onclick="startQuiz()">🧠<br>اختبار</button>
@@ -71,7 +71,7 @@ let student=get("zakker_student",{name:"طالب",stage:STAGES[6]});
 let tasks=get("zakker_tasks",[]),completed=get("zakker_completed",[]),currentPage="home",selectedSubject=SUBJECTS[0],qIndex=0,score=0,answered=false,quizSet=[];
 function esc(x){return String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function showPage(p){currentPage=p;document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===p));render()}
-function render(){let c=document.getElementById("content");let pages={home,subjects:subjectsPage,quiz:quizPage,planner:plannerPage,helper:helperPage,settings:settingsPage,account:accountPage,sources:sourcesPage,ministry:ministryPage};c.innerHTML=(pages[currentPage]||home)()}
+function render(){let c=document.getElementById("content");let pages={home,subjects:subjectsPage,quiz:quizPage,planner:plannerPage,helper:helperPage,settings:settingsPage,account:accountPage,sources:sourcesPage};c.innerHTML=(pages[currentPage]||home)()}
 function home(){return `<div class="hero"><div><h2>أهلاً ${esc(student.name)}! 👋</h2><p>ابدأ بخطوة صغيرة اليوم، وتقدّم في مذاكرتك.</p><br><button class="btn light" onclick="showPage('subjects')">افتح المواد</button></div><div class="emoji">🎓</div></div>
 <div class="head"><h3>ملخص رحلتك</h3></div><div class="grid">
 <div class="card"><div class="ico">📚</div><div class="stat">${SUBJECTS.length}</div><div class="muted">مواد أساسية تجريبية</div></div>
@@ -121,21 +121,6 @@ function deleteTask(i){tasks.splice(i,1);save("zakker_tasks",tasks);render()}
 function helperPage(){return `<h2>💡 مساعد المذاكرة</h2><p class="muted">جرّب النصائح المبدئية أو اربط التطبيق بخادم ذكاء اصطناعي آمن.</p><div class="card"><div class="field"><label>اكتب سؤالك</label><textarea id="helpQ" rows="4" placeholder="اشرح لي درس الكسور..."></textarea></div><button class="btn" onclick="getHelp()">ساعدني</button><div id="helpAnswer"></div></div><div class="notice warning">الرد المحلي إرشادي فقط. للحصول على شرح ذكي حقيقي، يجب إعداد خادم وسيط يحمي مفتاح API وعدم وضع المفتاح داخل ملف HTML.</div>`}
 async function getHelp(){let q=document.getElementById("helpQ").value.trim(),out=document.getElementById("helpAnswer");if(!q)return alert("اكتب سؤالك أولاً");out.innerHTML='<div class="notice">جارٍ تجهيز المساعدة...</div>';try{let endpoint=localStorage.getItem("zakker_ai_endpoint");if(endpoint){let r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,stage:student.stage})});if(!r.ok)throw Error("تعذر الاتصال بالخادم");let data=await r.json();out.innerHTML=`<div class="notice">${esc(data.answer||data.response||"لم يصل رد مفهوم من الخادم.")}</div>`;return}}catch(e){out.innerHTML=`<div class="notice warning">تعذر الاتصال بخادم الذكاء الاصطناعي. ${esc(e.message)}</div>`;return}
 let ans="قسّم الدرس إلى أجزاء صغيرة، واقرأ كل جزء ثم اشرح فكرته بكلماتك. بعد ذلك حل سؤالًا عليه وراجع إجابتك.";if(/وقت|جدول|تنظيم/.test(q))ans="اختر 3 مهام واقعية لليوم. ذاكر 25 دقيقة ثم خذ استراحة قصيرة، واترك وقتًا للمراجعة.";else if(/حفظ|احفظ|نسيان/.test(q))ans="اقرأ المعلومة ثم أغلق الكتاب وحاول استرجاعها من ذاكرتك. راجعها على فترات متباعدة.";else if(/امتحان|اختبار|توتر/.test(q))ans="قسّم المراجعة على الأيام، وحل أسئلة تدريبية، وابدأ في الامتحان بالأسئلة التي تعرفها.";out.innerHTML=`<div class="notice"><b>اقتراح للمذاكرة:</b><br>${ans}<br><small>رد تجريبي محلي وليس ذكاءً اصطناعيًا متصلًا.</small></div>`}
-function ministryPage(){
-const opts=STAGES.map(x=>"<option "+(student.stage===x?"selected":"")+">"+esc(x)+"</option>").join("");
-return "<h2>🏛️ كتب ومناهج وزارة التربية والتعليم</h2>"+
-"<p class='muted'>المصدر الأساسي للمنهج الرسمي هو المكتبة الإلكترونية التابعة لوزارة التربية والتعليم. لا نعتبر أي درس رسميًا داخل التطبيق إلا بعد مطابقته مع كتاب الصف والمادة والفصل الدراسي الصحيح.</p>"+
-"<div class='card'><h3>افتح كتابك الرسمي</h3><div class='field'><label>الصف الدراسي</label><select id='ministryStage'>"+opts+"</select></div>"+
-"<div class='field'><label>الفصل الدراسي</label><select id='ministryTerm'><option>الفصل الدراسي الأول</option><option>الفصل الدراسي الثاني</option></select></div>"+
-"<div class='field'><label>اسم المادة</label><input id='ministrySubject' placeholder='اكتب اسم المادة كما يظهر في كتاب الوزارة'></div>"+
-"<div class='notice'>بعد فتح المكتبة: اختر المرحلة، ثم الصف، ثم الفصل الدراسي، ثم المادة. تأكد أن غلاف الكتاب يطابق العام الدراسي الحالي.</div><br>"+
-"<a class='btn' href='https://studentbooks.moe.gov.eg/Books' target='_blank' rel='noopener'>فتح مكتبة كتب الوزارة الرسمية</a></div>"+
-"<div class='head'><h3>مصادر رسمية مساعدة</h3></div>"+
-"<div class='card'><h4>بوابة التعليم الإلكتروني</h4><p class='muted'>المحتوى والخدمات التعليمية التي تنشرها الوزارة.</p><a class='btn ghost' href='https://moe.gov.eg/elearningenterypage/e-learning/' target='_blank' rel='noopener'>فتح بوابة التعليم الإلكتروني</a></div>"+
-"<div class='card'><h4>مناهج البكالوريا المصرية</h4><p class='muted'>لطلاب الصفوف والمسارات التي ينطبق عليها نظام البكالوريا.</p><a class='btn ghost' href='https://ellibrary.moe.gov.eg/EgyptianBaccalaureate/' target='_blank' rel='noopener'>فتح مكتبة البكالوريا</a></div>"+
-"<div class='notice warning'><b>تنبيه:</b> المكتبة الرسمية هي المرجع، أما القوائم والدروس التجريبية داخل التطبيق فهي أدوات مساعدة وليست بديلًا عن الكتاب.</div>";
-}
-
 function sourcesPage(){return "<h2>المصادر التعليمية</h2><p>نراجع المناهج من المصادر الرسمية قبل إدراج الدروس.</p><p><a href=\"https://moe.gov.eg/\" target=\"_blank\">وزارة التربية والتعليم</a></p><p><a href=\"https://elearning1.moe.gov.eg/\" target=\"_blank\">منصة التعليم الإلكتروني</a></p>";}
 function accountPage(){return `<h2>👤 الحساب والمزامنة</h2><div class="card"><p>بيانات هذه النسخة محفوظة على هذا الجهاز فقط. تسجيل الدخول والمزامنة الحقيقية يحتاجان إلى خدمة خلفية وقاعدة بيانات.</p><div class="field"><label>رابط خادم المزامنة (اختياري)</label><input id="syncEndpoint" placeholder="https://your-server.example/api/sync" value="${esc(localStorage.getItem("zakker_sync_endpoint")||"")}"></div><button class="btn" onclick="saveEndpoint()">حفظ الرابط</button> <button class="btn ghost" onclick="syncNow()">مزامنة الآن</button><div id="syncMsg"></div></div><div class="notice warning">لا تدخل كلمة مرور أو بيانات حساسة في هذه النسخة. لا يوجد نظام حسابات آمن مفعّل تلقائيًا.</div><div class="head"><h3>نسخة احتياطية</h3></div><button class="btn ghost" onclick="exportData()">تنزيل بياناتي JSON</button> <label class="btn ghost" for="importFile">استعادة نسخة</label><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)">`}
 function saveEndpoint(){let v=document.getElementById("syncEndpoint").value.trim();localStorage.setItem("zakker_sync_endpoint",v);document.getElementById("syncMsg").innerHTML='<div class="notice">تم حفظ عنوان الخادم على هذا الجهاز.</div>'}
