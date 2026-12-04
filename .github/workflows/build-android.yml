@@ -34,12 +34,12 @@ jobs:
         run: |
           mkdir -p www assets
           cp index.html curriculum.json manifest.webmanifest app-icon.svg www/
+      - name: Add Android platform
+        run: npx cap add android
       - name: Generate Android app icons
         run: |
           node --input-type=module -e "import sharp from 'sharp'; await sharp('app-icon.svg').resize(1024,1024).png().toFile('assets/icon-only.png'); await sharp('app-icon.svg').resize(2732,2732).png().toFile('assets/splash.png')"
           npx capacitor-assets generate --android
-      - name: Add Android platform
-        run: npx cap add android
       - name: Sync Android project
         run: npx cap sync android
       - name: Build debug APK
