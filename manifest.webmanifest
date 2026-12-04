@@ -1,0 +1,17 @@
+{
+  "name": "ذاكر بذكاء وليس بجهد",
+  "short_name": "ذاكر بذكاء",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7ff",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "./app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
