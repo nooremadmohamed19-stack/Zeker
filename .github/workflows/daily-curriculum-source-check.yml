@@ -41,7 +41,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add source-monitor.json curriculum.json curriculum-source-state.json
+          git add source-monitor.json curriculum.json
+          if [ -f curriculum-source-state.json ]; then git add curriculum-source-state.json; fi
           if ! git diff --cached --quiet; then
             git commit -m "Update verified curriculum content from official sources"
             git push
