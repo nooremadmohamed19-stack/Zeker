@@ -28,14 +28,23 @@ jobs:
       - name: Check official Ministry sources
         run: python scripts/check_official_sources.py
 
-      - name: Save monitoring report
+      - name: Install content extraction dependencies
+        run: pip install "openai>=1.90.0" "pypdf>=5.0.0"
+
+      - name: Extract, verify and publish official curriculum content
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-6.2-sol' }}
+        run: python scripts/process_official_content.py
+
+      - name: Save monitoring and curriculum updates
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add source-monitor.json
+          git add source-monitor.json curriculum.json curriculum-source-state.json
           if ! git diff --cached --quiet; then
-            git commit -m "Update daily official curriculum source monitor"
+            git commit -m "Update verified curriculum content from official sources"
             git push
           else
-            echo "No monitoring report changes to save."
+            echo "No new official curriculum content to publish."
           fi
