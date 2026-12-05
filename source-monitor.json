@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "lastCheckedUtc": "2026-12-05T13:19:58+00:00",
+  "purpose": "Official-source change monitoring; not a claim that curriculum lessons were automatically verified or published.",
+  "sources": [
+    {
+      "id": "ministry-books",
+      "name": "مكتبة الكتب الإلكترونية لوزارة التربية والتعليم",
+      "url": "https://studentbooks.moe.gov.eg/Books",
+      "status": "error",
+      "error": "HTTP Error 403: Forbidden",
+      "changedSinceLastCheck": false
+    },
+    {
+      "id": "ministry-elearning",
+      "name": "منصة التعليم الإلكتروني لوزارة التربية والتعليم",
+      "url": "https://moe.gov.eg/elearningenterypage/e-learning/",
+      "status": "error",
+      "error": "HTTP Error 403: Forbidden",
+      "changedSinceLastCheck": false
+    },
+    {
+      "id": "ministry-assessments",
+      "name": "التقييمات والأداءات الرسمية",
+      "url": "https://studentbooks.moe.gov.eg/Performance_Assessments/",
+      "status": "error",
+      "error": "HTTP Error 403: Forbidden",
+      "changedSinceLastCheck": false
+    }
+  ]
+}
